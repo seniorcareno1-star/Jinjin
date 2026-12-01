@@ -11,7 +11,7 @@ def request(url):
     req=urllib.request.Request(url,headers={'User-Agent':USER_AGENT})
     with urllib.request.urlopen(req,timeout=25) as response: return response.read()
 def search(query):
-    params={'action':'query','format':'json','generator':'search','gsrsearch':query+' filetype:bitmap','gsrnamespace':6,'gsrlimit':15,'prop':'imageinfo','iiprop':'url|mime|extmetadata','iiurlwidth':1000}
+    params={'action':'query','format':'json','generator':'search','gsrsearch':query,'gsrnamespace':6,'gsrlimit':15,'prop':'imageinfo','iiprop':'url|mime|extmetadata','iiurlwidth':1000}
     data=json.loads(request(API+'?'+urllib.parse.urlencode(params)).decode('utf-8'))
     pages=list(data.get('query',{}).get('pages',{}).values())
     for page in pages:
