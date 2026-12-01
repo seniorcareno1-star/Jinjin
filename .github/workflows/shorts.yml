@@ -1,10 +1,10 @@
-name: Jinjin86 Shorts manual test
+name: Jinjin86 Shorts - manual test
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  test-shorts:
+  build-preview:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -12,17 +12,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: |
+      - name: Install video tools
+        run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
           pip install -r requirements.txt
-      - name: Generate shorts
+      - name: Look up public-domain scene images
+        run: python fetch_images.py
+      - name: Produce two shorts only after every scene image exists
         run: python make_shorts.py
-      - uses: actions/upload-artifact@v4
+      - name: Save results and image source manifest
+        uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shorts-preview
-          path: output/*.mp4
+          name: shorts-preview-and-sources
+          path: |
+            output/*.mp4
+            image_sources.json
           if-no-files-found: warn
           retention-days: 7
-# Intentionally no automatic scheduling or YouTube uploading until setup is complete.
+# NO scheduled run and NO YouTube upload.
+# Enable only after validating narrative image matching, licensing,
+# new scripts, OAuth credentials, and duplicate upload prevention.
