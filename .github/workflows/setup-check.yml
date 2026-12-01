@@ -1,0 +1,31 @@
+name: Jinjin86 setup validation
+on:
+  push:
+    paths:
+      - '.github/workflows/setup-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check code and 16-scene plans
+        run: |
+          python -m py_compile make_shorts.py fetch_images.py upload_youtube.py
+          python - <<'PY'
+          import json
+          stories=json.load(open('stories.json',encoding='utf-8'))
+          queries=json.load(open('image_queries.json',encoding='utf-8'))
+          assert set(stories) == {'drama','kpop'}
+          for key in stories:
+              assert len(stories[key]['scenes']) == 16
+              assert len(queries[key]) == 16
+          print('PASS: Python syntax and two 16-scene story outlines')
+          print('NOTE: Audio/image rendering and YouTube OAuth not tested')
+          PY
